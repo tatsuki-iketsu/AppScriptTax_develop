@@ -1,0 +1,11 @@
+# GAS/Clasp sensitive files
+.clasp.json
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# IDE/System files
+.vscode/
+.DS_Store
+Thumbs.db

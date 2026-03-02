@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+    <style>
+      .container {
+        padding: 20px;
+      }
+      #message {
+        margin-top: 20px;
+        font-family: monospace;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>AppScriptTax 初期セットアップ</h1>
+      <p>このボタンを押すと、データベースとして使用するGoogleスプレッドシートの初期設定が行われます。</p>
+      <button class="action" id="setup-button">セットアップ実行</button>
+      <div id="message"></div>
+    </div>
+
+    <script>
+      document.getElementById('setup-button').addEventListener('click', () => {
+        const button = document.getElementById('setup-button');
+        const messageDiv = document.getElementById('message');
+        
+        button.disabled = true;
+        messageDiv.textContent = 'セットアップを実行中です...';
+
+        google.script.run
+          .withSuccessHandler(response => {
+            messageDiv.innerHTML = `✅ <strong>セットアップが完了しました。</strong><br><br>${response}`;
+            button.disabled = false;
+          })
+          .withFailureHandler(error => {
+            messageDiv.innerHTML = `❌ <strong>エラーが発生しました。</strong><br><br>${error.message}`;
+            button.disabled = false;
+          })
+          .runSetup();
+      });
+    </script>
+  </body>
+</html>

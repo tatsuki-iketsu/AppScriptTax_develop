@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base target="_top">
+  <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+  <style>
+    /* General Styles */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f9f9f9;
+    }
+
+    .container {
+      padding: 15px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 18px;
+      color: #333;
+    }
+
+    h2 {
+      font-size: 16px;
+      color: #444;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 8px;
+      margin-top: 25px;
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+      display: flex;
+      border-bottom: 2px solid #ccc;
+      margin-bottom: 20px;
+    }
+
+    .tab-link {
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      color: #666;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-link.active {
+      color: #4285F4;
+      border-bottom-color: #4285F4;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Forms & Tables */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th,
+    td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background-color: #f2f2f2;
+      font-weight: bold;
+    }
+
+    td.amount {
+      text-align: right;
+    }
+
+    /* Button Styles */
+    .button-bar {
+      margin: 20px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-start;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button.action {
+      background-color: #4285F4;
+      color: white;
+    }
+
+    button.secondary {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Simulator Specific */
+    .simulator-content {
+      display: flex;
+      gap: 30px;
+    }
+
+    .form-section,
+    .results-section {
+      flex: 1;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .result-item span:last-child {
+      font-weight: bold;
+    }
+
+    .result-total {
+      font-weight: bold;
+      font-size: 16px;
+      color: #D93025;
+    }
+
+    /* Status Messages */
+    #status {
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+
+    #status.success {
+      background-color: #e6f4ea;
+      color: #1e8e3e;
+      display: block;
+    }
+
+    #status.error {
+      background-color: #fce8e6;
+      color: #d93025;
+      display: block;
+    }
+
+    #status.loading {
+      background-color: #e8f0fe;
+      color: #4285F4;
+      display: block;
+    }
+
+    /* Account Controls */
+    .account-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .account-control select {
+      flex-grow: 1;
+    }
+
+    .account-control .add-account-btn {
+      padding: 4px 8px;
+      font-size: 16px;
+      line-height: 1;
+      height: 34px;
+      /* Match input height */
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      /* Hidden by default */
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 10% auto;
+      /* 余白を調整 */
+      padding: 20px;
+      border: 1px solid #888;
+      width: 90%;
+      /* 幅を少し広げる */
+      height: 30%;
+      max-width: 400px;
+      border-radius: 8px;
+      position: relative;
+      /* ボタンの配置を安定させる */
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+    }
+
+    .list-modal-content {
+      background-color: #fefefe;
+      margin: 5% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 95%;
+      max-width: 1000px;
+      max-height: 80vh;
+      overflow-y: auto;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content h2 {
+      margin-top: 0;
+    }
+
+    /* 編集モード用のスタイル */
+    .edit-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-sm {
+      padding: 2px 5px;
+      font-size: 11px;
+    }
+
+
+    /* モーダル内のボタンバー */
+    .modal-content .button-bar {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+
+    }
+
+    /* データベースリセットボタンを常に表示 */
+    .admin-section {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 2px dashed #eee;
+    }
+
+    /* Balance Sheet Styles */
+    .bs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .bs-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bs-header {
+      padding: 10px 15px;
+      font-weight: bold;
+      color: white;
+      border-radius: 6px 6px 0 0;
+      margin-bottom: 5px;
+    }
+
+    .bs-header.assets {
+      background: #1a73e8;
+    }
+
+    .bs-header.liabilities {
+      background: #d93025;
+    }
+
+    .bs-header.equity {
+      background: #1e8e3e;
+      margin-top: 20px;
+    }
+
+    .bs-item-row td {
+      border: none;
+      border-bottom: 1px solid #f0f0f0;
+      padding: 10px 15px;
+    }
+
+    .bs-total-row td {
+      border: none;
+      border-top: 2px solid #333;
+      font-weight: bold;
+      padding: 12px 15px;
+      background-color: #f8f9fa;
+    }
+
+    @media (max-width: 768px) {
+      .bs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="tab-nav">
+      <div class="tab-link active" data-tab="transactions">仕訳入力</div>
+      <div class="tab-link" data-tab="simulator">税額シミュレーター</div>
+      <div class="tab-link" data-tab="balance-sheet">貸借対照表</div>
+    </div>
+
+    <!-- Tab 1: Transaction Entry -->
+    <div id="transactions-tab" class="tab-content active">
+      <h1>日々の取引を記録</h1>
+
+      <h2>取引の入力</h2>
+      <form id="transaction-form">
+        <div class="complex-entry-container"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+          <!-- Debit Side -->
+          <div class="debit-side">
+            <label
+              style="background-color: #e8f0fe; padding: 5px; border-radius: 4px; display: block; margin-bottom: 10px; color: #1967d2;">借方（左）:
+              資産の増加・費用の発生</label>
+            <table id="debit-table" style="margin-top: 0;">
+              <thead>
+                <tr>
+                  <th style="width: 60%;">勘定科目</th>
+                  <th style="width: 30%;">金額</th>
+                  <th style="width: 10%;"></th>
+                </tr>
+              </thead>
+              <tbody id="debit-tbody">
+                <!-- Rows will be added here -->
+              </tbody>
+            </table>
+            <button type="button" class="secondary btn-sm" onclick="addEntryRow('debit')" style="margin-top: 5px;">+
+              行を追加</button>
+          </div>
+
+          <!-- Credit Side -->
+          <div class="credit-side">
+            <label
+              style="background-color: #fce8e6; padding: 5px; border-radius: 4px; display: block; margin-bottom: 10px; color: #c5221f;">貸方（右）:
+              負債・純資産の増加・収益の発生</label>
+            <table id="credit-table" style="margin-top: 0;">
+              <thead>
+                <tr>
+                  <th style="width: 60%;">勘定科目</th>
+                  <th style="width: 30%;">金額</th>
+                  <th style="width: 10%;"></th>
+                </tr>
+              </thead>
+              <tbody id="credit-tbody">
+                <!-- Rows will be added here -->
+              </tbody>
+            </table>
+            <button type="button" class="secondary btn-sm" onclick="addEntryRow('credit')" style="margin-top: 5px;">+
+              行を追加</button>
+          </div>
+        </div>
+
+        <!-- Summary & Common Fields -->
+        <div class="form-grid">
+          <div class="form-group"
+            style="grid-column: 1 / -1; background: #f8f9fa; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #ddd;">
+            <div>
+              <div style="font-size: 12px; color: #666;">借方合計: <span id="total-debit-display"
+                  style="font-weight: bold; color: #333;">0</span> 円</div>
+              <div style="font-size: 12px; color: #666;">貸方合計: <span id="total-credit-display"
+                  style="font-weight: bold; color: #333;">0</span> 円</div>
+            </div>
+            <div id="balance-warning" style="font-weight: bold; color: #d93025; font-size: 14px;">不一致: 0 円</div>
+            <div style="text-align: right;">
+              <button type="submit" class="action" id="add-transaction-btn" disabled
+                style="padding: 12px 40px; font-size: 16px; font-weight: bold;">登録</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-date">日付</label>
+            <input type="date" id="tx-date" required>
+          </div>
+          <div class="form-group" style="grid-column: 2 / -1;">
+            <label for="tx-description">摘要</label>
+            <input type="text" id="tx-description" placeholder="（例）文房具購入" required>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1; margin-bottom: 20px;">
+            <label for="tx-partner">取引先</label>
+            <div class="account-control">
+              <input type="text" id="tx-partner" list="partner-list" placeholder="（例）株式会社〇〇">
+              <datalist id="partner-list"></datalist>
+              <button type="button" class="secondary add-partner-btn" id="add-partner-btn">+</button>
+            </div>
+            <div style="margin-top: 10px; display: flex; gap: 20px;">
+              <label style="display: flex; align-items: center; gap: 5px; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" id="tx-payment-record" style="width: auto;"> 支払い調書
+              </label>
+              <label id="tx-withholding-container"
+                style="display: none; align-items: center; gap: 5px; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" id="tx-withholding-tax" style="width: auto;"> 源泉徴収
+              </label>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 25px;">
+        <h2 style="margin-top: 0; border-bottom: none; padding-bottom: 0;">最近の取引 (直近10件)</h2>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="secondary" id="open-payment-record-btn"
+            style="margin-bottom: 5px;">支払い調書ビュー</button>
+          <button type="button" class="secondary" id="show-all-transactions-btn" style="margin-bottom: 5px;">一覧</button>
+        </div>
+      </div>
+      <div style="border-top: 1px solid #ddd; margin-bottom: 15px;"></div>
+      <table id="transactions-table">
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>借方</th>
+            <th>貸方</th>
+            <th>借方金額</th>
+            <th>貸方金額</th>
+            <th>摘要</th>
+            <th>取引先</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Transactions will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab 2: Tax Simulator -->
+    <div id="simulator-tab" class="tab-content">
+      <h1>確定申告 税額シミュレーター</h1>
+      <div class="simulator-content">
+        <div class="form-section">
+          <div class="button-bar" style="justify-content: flex-end;">
+            <button class="secondary" id="aggregate-btn">取引履歴から集計</button>
+          </div>
+          <div class="form-group">
+            <label for="sim-sales">売上</label>
+            <input type="number" id="sim-sales" placeholder="年間の総売上">
+          </div>
+          <div class="form-group">
+            <label for="sim-expenses">経費</label>
+            <input type="number" id="sim-expenses" placeholder="年間の経費">
+          </div>
+          <div class="form-group">
+            <label for="sim-deduction">所得控除額</label>
+            <input type="number" id="sim-deduction" placeholder="基礎控除など">
+          </div>
+          <div class="button-bar">
+            <button class="action" id="calculate-btn">計算実行</button>
+            <button class="secondary" id="save-btn" disabled>計算結果を保存</button>
+          </div>
+        </div>
+        <div class="results-section">
+          <h2>計算結果</h2>
+          <div id="results-display">
+            <div class="result-item"><span>課税所得</span><span id="taxable-income">0 円</span></div>
+            <div class="result-item"><span>所得税</span><span id="income-tax">0 円</span></div>
+            <div class="result-item"><span>住民税</span><span id="resident-tax">0 円</span></div>
+            <div class="result-item"><span>事業税</span><span id="business-tax">0 円</span></div>
+            <hr>
+            <div class="result-item"><span>合計納税額</span><span class="result-total" id="total-tax">0 円</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h2>設定</h2>
+      <div class="button-bar" style="flex-wrap: wrap;">
+        <button class="secondary" id="reset-db-btn"
+          style="background-color: #fce8e6; color: #d93025;">データベースをリセット</button>
+      </div>
+    </div>
+
+    <!-- Tab 3: Balance Sheet -->
+    <div id="balance-sheet-tab" class="tab-content">
+      <h1>貸借対照表 (Balance Sheet)</h1>
+      <div id="bs-container" class="bs-grid" style="margin-top: 20px;">
+        <!-- Assets Section -->
+        <div class="bs-section">
+          <div class="bs-header assets">資産の部</div>
+          <table id="bs-assets-table">
+            <tbody id="bs-assets-tbody"></tbody>
+            <tfoot>
+              <tr class="bs-total-row">
+                <td>資産合計</td>
+                <td id="bs-total-assets" class="amount">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Liabilities & Equity Section -->
+        <div class="bs-section">
+          <div class="bs-header liabilities">負債の部</div>
+          <table id="bs-liabilities-table">
+            <tbody id="bs-liabilities-tbody"></tbody>
+          </table>
+
+          <div class="bs-header equity">純資産の部</div>
+          <table id="bs-equity-table">
+            <tbody id="bs-equity-tbody"></tbody>
+            <tr class="bs-item-row">
+              <td>当期純利益</td>
+              <td id="bs-net-income" class="amount">0</td>
+            </tr>
+            <tfoot>
+              <tr class="bs-total-row">
+                <td>負債・純資産合計</td>
+                <td id="bs-total-liabilities-equity" class="amount">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="button-bar" style="margin-top: 30px; justify-content: space-between;">
+        <button class="secondary" onclick="openOpeningBalanceModal()">開始残高の設定</button>
+        <button class="action" onclick="loadBalanceSheet()">再読込</button>
+      </div>
+    </div>
+
+    <!-- Opening Balance Modal -->
+    <div id="opening-balance-modal" class="modal-overlay">
+      <div class="list-modal-content" style="max-width: 600px;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 15px;">
+          <h2 style="margin: 0; border: none; padding: 0;">開始残高の設定</h2>
+          <button type="button" class="secondary" onclick="closeOpeningBalanceModal()"
+            style="padding: 5px 15px;">閉じる</button>
+        </div>
+        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">前期からの繰越額を入力してください。入力した金額は貸借対照表の初期値として計算されます。</p>
+        <table id="opening-balance-table">
+          <thead>
+            <tr>
+              <th>勘定科目</th>
+              <th>分類</th>
+              <th>開始残高</th>
+            </tr>
+          </thead>
+          <tbody id="opening-balance-tbody"></tbody>
+        </table>
+        <div class="button-bar" style="justify-content: flex-end; margin-top: 20px;">
+          <button type="button" class="secondary" onclick="closeOpeningBalanceModal()"
+            style="margin-right: 10px;">キャンセル</button>
+          <button type="button" class="action" onclick="saveOpeningBalances()">保存する</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <!-- Add Account Modal -->
+  <div id="add-account-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h2>勘定科目を追加</h2>
+      <form id="add-account-form">
+        <div class="form-group">
+          <label for="new-account-name">勘定科目名</label>
+          <input type="text" id="new-account-name" placeholder="（例）普通預金" required>
+        </div>
+        <div class="form-group">
+          <label for="new-account-detail">詳細（任意）</label>
+          <input type="text" id="new-account-detail" placeholder="（例）楽天銀行アロハ支店">
+        </div>
+        <div class="form-group">
+          <label for="new-account-type">分類</label>
+          <input type="text" id="new-account-type" list="account-type-list" placeholder="（例）資産" required>
+          <datalist id="account-type-list">
+            <option value="資産"></option>
+            <option value="負債"></option>
+            <option value="純資産"></option>
+            <option value="費用"></option>
+            <option value="収益"></option>
+          </datalist>
+        </div>
+        <div class="button-bar" style="justify-content: flex-end;">
+          <button type="button" class="secondary" id="cancel-add-account">キャンセル</button>
+          <button type="submit" class="action">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- All Transactions Modal -->
+  <div id="all-transactions-modal" class="modal-overlay">
+    <div class="list-modal-content">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 15px;">
+        <h2 style="margin: 0; border: none; padding: 0;">すべての取引</h2>
+        <button type="button" class="secondary" id="close-all-transactions-btn" style="padding: 5px 15px;">閉じる</button>
+      </div>
+      <table id="all-transactions-table">
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>借方</th>
+            <th>貸方</th>
+            <th>借方金額</th>
+            <th>貸方金額</th>
+            <th>摘要</th>
+            <th>取引先</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- All transactions will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add Partner Modal -->
+  <div id="add-partner-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h2>取引先を追加</h2>
+      <form id="add-partner-form">
+        <div class="form-group">
+          <label for="new-partner-name">取引先名</label>
+          <input type="text" id="new-partner-name" required>
+        </div>
+        <div class="button-bar" style="justify-content: flex-end;">
+          <button type="button" class="secondary" id="cancel-add-partner">キャンセル</button>
+          <button type="submit" class="action">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Payment Record Modal -->
+  <div id="payment-record-modal" class="modal-overlay">
+    <div class="modal-content" style="height: auto; min-height: 40%;">
+      <h2>支払い調書ビュー</h2>
+      <div class="form-group">
+        <label for="pr-partner-select">取引先を選択</label>
+        <select id="pr-partner-select"></select>
+      </div>
+      <div class="results-section" style="margin-top: 15px; margin-bottom: 20px;">
+        <div id="pr-results-display" style="display: none;">
+          <div class="result-item"><span>年内の支払金額</span><span id="pr-paid-amount">0 円</span></div>
+          <div class="result-item"><span>未払い金額</span><span id="pr-unpaid-amount">0 円</span></div>
+          <div class="result-item"><span>源泉徴収金額</span><span id="pr-withholding-amount">0 円</span></div>
+        </div>
+      </div>
+      <div class="button-bar" style="justify-content: space-between;">
+        <button type="button" class="action" id="calculate-pr-btn">集計する</button>
+        <button type="button" class="secondary" id="close-pr-modal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script>
+    // --- Global variables ---
+    let accounts = [];
+    let transactions = [];
+    let partners = [];
+    let latestCalcData = null;
+    let statusTimeout;
+    let editingId = null; // 編集状態を管理する変数
+
+    // --- DOM Elements ---
+    const statusDiv = document.getElementById('status');
+    // Tabs
+    const tabLinks = document.querySelectorAll('.tab-link');
+    const tabContents = document.querySelectorAll('.tab-content');
+    // Transaction Form
+    const txForm = document.getElementById('transaction-form');
+    const txDate = document.getElementById('tx-date');
+
+    // Transaction Table
+    const txTableBody = document.querySelector('#transactions-table tbody');
+    // Simulator
+    const aggregateBtn = document.getElementById('aggregate-btn');
+    const calculateBtn = document.getElementById('calculate-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const resetDbBtn = document.getElementById('reset-db-btn');
+    // Add Account Modal
+    const addAccountModal = document.getElementById('add-account-modal');
+    const addAccountForm = document.getElementById('add-account-form');
+    const cancelAddAccountBtn = document.getElementById('cancel-add-account');
+    const addAccountBtns = document.querySelectorAll('.add-account-btn');
+    // Add Partner Modal
+    const addPartnerModal = document.getElementById('add-partner-modal');
+    const addPartnerForm = document.getElementById('add-partner-form');
+    const cancelAddPartnerBtn = document.getElementById('cancel-add-partner');
+    const addPartnerBtn = document.getElementById('add-partner-btn');
+    // Payment Record Modal
+    const paymentRecordModal = document.getElementById('payment-record-modal');
+    const openPaymentRecordBtn = document.getElementById('open-payment-record-btn');
+    const closePrModalBtn = document.getElementById('close-pr-modal');
+    const calculatePrBtn = document.getElementById('calculate-pr-btn');
+    const prPartnerSelect = document.getElementById('pr-partner-select');
+    // All Transactions Modal
+    const allTransactionsModal = document.getElementById('all-transactions-modal');
+    const showAllTransactionsBtn = document.getElementById('show-all-transactions-btn');
+    const closeAllTransactionsBtn = document.getElementById('close-all-transactions-btn');
+
+    // --- Initialization ---
+    document.addEventListener('DOMContentLoaded', loadInitialData);
+
+    function loadInitialData() {
+      setLoadingState(true, '初期データを読み込み中...');
+      txDate.valueAsDate = new Date();
+      // Initialize entry rows
+      addEntryRow('debit');
+      addEntryRow('credit');
+
+      google.script.run
+        .withSuccessHandler(onInitialDataSuccess)
+        .withFailureHandler(onFailure)
+        .getInitialData();
+    }
+    function onInitialDataSuccess(data) {
+      console.log('onInitialDataSuccess: Received data', data);
+      try {
+        // data 自体の存在チェックを追加
+        if (!data) {
+          throw new Error('サーバーからデータを受信できませんでした。');
+        }
+        accounts = data.accounts || [];
+        transactions = data.transactions || [];
+        partners = data.partners || [];
+
+        console.log('Populating dropdowns...');
+        populateAccountDropdowns();
+        populatePartnerDropdowns();
+        console.log('Rendering transactions...');
+        renderTransactions();
+
+        console.log('All UI updates complete.');
+        setLoadingState(false);
+        showStatus('データの読み込みが完了しました。', 'success');
+      } catch (e) {
+        console.error('Error during onInitialDataSuccess:', e);
+        onFailure(e);
+      }
+    }
+
+    // --- Tab Navigation ---
+    tabLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        const tabId = link.dataset.tab;
+        tabLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        tabContents.forEach(content => {
+          content.id === `${tabId}-tab`
+            ? content.classList.add('active')
+            : content.classList.remove('active');
+        });
+        if (tabId === 'balance-sheet') {
+          loadBalanceSheet();
+        }
+      });
+    });
+
+    // --- Event Listeners with Safety Checks ---
+    function safeAddEventListener(id, event, handler) {
+      const el = typeof id === 'string' ? document.getElementById(id) : id;
+      if (el) {
+        el.addEventListener(event, handler);
+      } else {
+        console.warn(`Element not found for event listener: ${id}`);
+      }
+    }
+
+    safeAddEventListener(txForm, 'submit', handleAddTransaction);
+    safeAddEventListener(aggregateBtn, 'click', handleAggregation);
+    safeAddEventListener(calculateBtn, 'click', handleCalculation);
+    safeAddEventListener(saveBtn, 'click', handleSave);
+    safeAddEventListener(resetDbBtn, 'click', handleResetDatabase);
+
+    addAccountBtns.forEach(btn => btn.addEventListener('click', () => addAccountModal.style.display = 'block'));
+
+    safeAddEventListener(cancelAddAccountBtn, 'click', () => {
+      addAccountModal.style.display = 'none';
+      addAccountForm.reset();
+    });
+
+    if (addAccountModal) {
+      addAccountModal.addEventListener('click', (e) => {
+        if (e.target === addAccountModal) {
+          addAccountModal.style.display = 'none';
+          addAccountForm.reset();
+        }
+      });
+    }
+
+    safeAddEventListener(addAccountForm, 'submit', handleSaveNewAccount);
+    safeAddEventListener(addPartnerBtn, 'click', () => addPartnerModal.style.display = 'block');
+
+    safeAddEventListener(cancelAddPartnerBtn, 'click', () => {
+      addPartnerModal.style.display = 'none';
+      addPartnerForm.reset();
+    });
+
+    if (addPartnerModal) {
+      addPartnerModal.addEventListener('click', (e) => {
+        if (e.target === addPartnerModal) {
+          addPartnerModal.style.display = 'none';
+          addPartnerForm.reset();
+        }
+      });
+    }
+
+    safeAddEventListener(addPartnerForm, 'submit', handleSaveNewPartner);
+
+    safeAddEventListener(openPaymentRecordBtn, 'click', () => {
+      paymentRecordModal.style.display = 'block';
+      document.getElementById('pr-results-display').style.display = 'none';
+      populatePartnerDropdowns();
+    });
+
+    safeAddEventListener(closePrModalBtn, 'click', () => {
+      paymentRecordModal.style.display = 'none';
+    });
+
+    safeAddEventListener(calculatePrBtn, 'click', handleCalculatePaymentRecord);
+
+    // Payment Record Checkbox Toggle
+    const paymentRecordCheckbox = document.getElementById('tx-payment-record');
+    if (paymentRecordCheckbox) {
+      paymentRecordCheckbox.addEventListener('change', (e) => {
+        const withholdingContainer = document.getElementById('tx-withholding-container');
+        if (e.target.checked) {
+          withholdingContainer.style.display = 'flex';
+        } else {
+          withholdingContainer.style.display = 'none';
+          document.getElementById('tx-withholding-tax').checked = false;
+        }
+      });
+    }
+
+    safeAddEventListener(showAllTransactionsBtn, 'click', () => {
+      allTransactionsModal.style.display = 'block';
+    });
+
+    safeAddEventListener(closeAllTransactionsBtn, 'click', () => {
+      allTransactionsModal.style.display = 'none';
+    });
+
+    if (allTransactionsModal) {
+      allTransactionsModal.addEventListener('click', (e) => {
+        if (e.target === allTransactionsModal) {
+          allTransactionsModal.style.display = 'none';
+        }
+      });
+    }
+
+    // --- Handlers ---
+    function handleAddTransaction(event) {
+      event.preventDefault();
+
+      const debits = getEntryData('debit');
+      const credits = getEntryData('credit');
+
+      if (debits.length === 0 || credits.length === 0) {
+        showStatus('借方と貸方の両方に少なくとも1つの明細を入力してください。', 'error');
+        return;
+      }
+
+      const totalDebit = debits.reduce((sum, d) => sum + d.amount, 0);
+      const totalCredit = credits.reduce((sum, c) => sum + c.amount, 0);
+
+      if (totalDebit !== totalCredit) {
+        showStatus('借方と貸方の合計金額が一致しません。', 'error');
+        return;
+      }
+
+      setLoadingState(true, '取引を登録中...');
+
+      const transactionData = {
+        date: txDate.value,
+        description: document.getElementById('tx-description').value,
+        partner: document.getElementById('tx-partner').value,
+        paymentRecord: document.getElementById('tx-payment-record').checked,
+        withholdingTax: document.getElementById('tx-withholding-tax').checked,
+        debits: debits,
+        credits: credits
+      };
+
+      google.script.run
+        .withSuccessHandler(onAddTransactionSuccess)
+        .withFailureHandler(onFailure)
+        .addComplexTransaction(transactionData);
+    }
+
+    // --- Complex Entry Logic ---
+    function addEntryRow(side) {
+      const tbody = document.getElementById(`${side}-tbody`);
+      const row = document.createElement('tr');
+
+      const options = accounts.map(acc => {
+        const displayName = acc.account_name + (acc.detail ? ` ${acc.detail}` : '');
+        return `<option value="${acc.id}">${displayName}</option>`;
+      }).join('');
+
+      row.innerHTML = `
+        <td>
+          <div class="account-control">
+            <select class="entry-account" required>
+              <option value="">-- 選択 --</option>
+              ${options}
+            </select>
+            <button type="button" class="secondary btn-sm add-account-btn" onclick="openAddAccountModal()">+</button>
+          </div>
+        </td>
+        <td><input type="number" class="entry-amount" placeholder="0" required min="1" oninput="updateComplexBalance()"></td>
+        <td><button type="button" class="secondary" onclick="removeEntryRow(this)" style="padding: 2px 8px;">×</button></td>
+      `;
+      tbody.appendChild(row);
+      updateComplexBalance();
+    }
+
+    // Helper for rows to open the modal
+    function openAddAccountModal() {
+      addAccountModal.style.display = 'block';
+    }
+
+    function removeEntryRow(button) {
+      const row = button.closest('tr');
+      const tbody = row.parentNode;
+      if (tbody.children.length > 1) {
+        row.remove();
+        updateComplexBalance();
+      } else {
+        showStatus('少なくとも1つの行が必要です。', 'error');
+      }
+    }
+
+    function updateComplexBalance() {
+      const debitAmounts = Array.from(document.querySelectorAll('#debit-tbody .entry-amount')).map(el => Number(el.value) || 0);
+      const creditAmounts = Array.from(document.querySelectorAll('#credit-tbody .entry-amount')).map(el => Number(el.value) || 0);
+
+      const totalDebit = debitAmounts.reduce((a, b) => a + b, 0);
+      const totalCredit = creditAmounts.reduce((a, b) => a + b, 0);
+      const diff = totalDebit - totalCredit;
+
+      document.getElementById('total-debit-display').textContent = totalDebit.toLocaleString();
+      document.getElementById('total-credit-display').textContent = totalCredit.toLocaleString();
+
+      const warning = document.getElementById('balance-warning');
+      const submitBtn = document.getElementById('add-transaction-btn');
+
+      if (totalDebit === 0 && totalCredit === 0) {
+        warning.textContent = '金額を入力してください';
+        warning.style.color = '#666';
+        submitBtn.disabled = true;
+      } else if (diff === 0) {
+        warning.textContent = '✓ 一致';
+        warning.style.color = '#1e8e3e';
+        submitBtn.disabled = false;
+      } else {
+        warning.textContent = `不一致: ${Math.abs(diff).toLocaleString()} 円`;
+        warning.style.color = '#d93025';
+        submitBtn.disabled = true;
+      }
+    }
+
+    function getEntryData(side) {
+      const rows = document.querySelectorAll(`#${side}-tbody tr`);
+      const data = [];
+      rows.forEach(row => {
+        const account = row.querySelector('.entry-account').value;
+        const amount = Number(row.querySelector('.entry-amount').value);
+        if (account && amount > 0) {
+          data.push({ account, amount });
+        }
+      });
+      return data;
+    }
+
+    function onAddTransactionSuccess(newTransactions) {
+      // newTransactions is an array of transaction objects
+      if (Array.isArray(newTransactions)) {
+        newTransactions.forEach(tx => transactions.unshift(tx));
+      } else {
+        transactions.unshift(newTransactions);
+      }
+
+      renderTransactions();
+
+      // Reset form
+      txForm.reset();
+      txDate.valueAsDate = new Date();
+      document.getElementById('debit-tbody').innerHTML = '';
+      document.getElementById('credit-tbody').innerHTML = '';
+      addEntryRow('debit');
+      addEntryRow('credit');
+      updateComplexBalance();
+
+      setLoadingState(false);
+      showStatus('取引を登録しました。', 'success');
+    }
+
+    function handleAggregation() {
+      setLoadingState(true, '取引履歴を集計中...');
+      google.script.run
+        .withSuccessHandler(onAggregationSuccess)
+        .withFailureHandler(onFailure)
+        .getTotalsFromTransactions();
+    }
+
+    function handleCalculation() {
+      setLoadingState(true, '税額を計算中...');
+      const input = {
+        sales: getNumberValue('sim-sales'),
+        expenses: getNumberValue('sim-expenses'),
+        deduction: getNumberValue('sim-deduction')
+      };
+      google.script.run
+        .withSuccessHandler(onCalculationSuccess)
+        .withFailureHandler(onFailure)
+        .calculateTaxes(input);
+    }
+
+    function handleSave() {
+      if (!latestCalcData) {
+        showStatus('保存する計算結果がありません。', 'error');
+        return;
+      }
+      setLoadingState(true, '計算結果を保存中...');
+      google.script.run
+        .withSuccessHandler(onSaveSuccess)
+        .withFailureHandler(onFailure)
+        .saveCalculation(latestCalcData);
+    }
+
+    function handleResetDatabase() {
+      const confirmation = confirm('本当にデータベースをリセットしますか？\nすべてのデータ（取引、勘定科目、計算履歴）が削除され、初期状態に戻ります。この操作は元に戻せません。');
+      if (confirmation) {
+        setLoadingState(true, 'データベースをリセットしています...');
+        google.script.run
+          .withSuccessHandler(onResetDatabaseSuccess)
+          .withFailureHandler(onFailure)
+          .resetDatabase();
+      }
+    }
+
+    function handleSaveNewAccount(event) {
+      event.preventDefault();
+      if (!addAccountForm.checkValidity()) {
+        showStatus('勘定科目名と分類を入力してください。', 'error');
+        return;
+      }
+      setLoadingState(true, '勘定科目を追加中...');
+
+      const newAccount = {
+        name: document.getElementById('new-account-name').value,
+        detail: document.getElementById('new-account-detail').value,
+        category: document.getElementById('new-account-type').value,
+      };
+
+      google.script.run
+        .withSuccessHandler(onAddAccountSuccess)
+        .withFailureHandler(onFailure)
+        .addAccount(newAccount);
+    }
+
+    function handleSaveNewPartner(event) {
+      event.preventDefault();
+      if (!addPartnerForm.checkValidity()) {
+        showStatus('取引先名を入力してください。', 'error');
+        return;
+      }
+      setLoadingState(true, '取引先を追加中...');
+
+      const name = document.getElementById('new-partner-name').value;
+      google.script.run
+        .withSuccessHandler((newPartner) => {
+          partners.push(newPartner);
+          populatePartnerDropdowns();
+
+          // Select newly added partner in input
+          document.getElementById('tx-partner').value = newPartner.id;
+
+          addPartnerModal.style.display = 'none';
+          addPartnerForm.reset();
+          setLoadingState(false);
+          showStatus('取引先を追加しました。', 'success');
+        })
+        .withFailureHandler(onFailure)
+        .savePartner(name);
+    }
+
+    function handleCalculatePaymentRecord() {
+      const partnerId = prPartnerSelect.value;
+      if (!partnerId) {
+        showStatus('取引先を選択してください。', 'error');
+        return;
+      }
+      setLoadingState(true, '支払い調書データ集計中...');
+      google.script.run
+        .withSuccessHandler((totals) => {
+          document.getElementById('pr-paid-amount').textContent = formatCurrency(totals.paidAmount);
+          document.getElementById('pr-unpaid-amount').textContent = formatCurrency(totals.unpaidAmount);
+          document.getElementById('pr-withholding-amount').textContent = formatCurrency(totals.withholdingAmount);
+          document.getElementById('pr-results-display').style.display = 'block';
+          setLoadingState(false);
+          showStatus('集計が完了しました。', 'success');
+        })
+        .withFailureHandler(onFailure)
+        .getPaymentRecordTotals(partnerId);
+    }
+
+    // --- Backend Success Callbacks ---
+
+    function onAddTransactionSuccess(newTransaction) {
+      transactions.unshift(newTransaction);
+      renderTransactions();
+      txForm.reset();
+      txDate.valueAsDate = new Date();
+      setLoadingState(false);
+      showStatus('取引を登録しました。', 'success');
+    }
+
+    function onAggregationSuccess(totals) {
+      document.getElementById('sim-sales').value = totals.sales;
+      document.getElementById('sim-expenses').value = totals.expenses;
+      setLoadingState(false);
+      showStatus('取引履歴から売上と経費を集計しました。', 'success');
+    }
+
+    function onCalculationSuccess(data) {
+      latestCalcData = data;
+      updateResultsUI(data.results);
+      setLoadingState(false);
+      saveBtn.disabled = false;
+      showStatus('計算が完了しました。', 'success');
+    }
+
+    function onSaveSuccess(message) {
+      setLoadingState(false);
+      showStatus(message, 'success');
+    }
+
+    function onResetDatabaseSuccess(message) {
+      // Reset local data and UI
+      accounts = [];
+      transactions = [];
+      partners = [];
+      latestCalcData = null;
+      populateAccountDropdowns();
+      populatePartnerDropdowns();
+      renderTransactions();
+      // Optionally, reset simulator form fields
+      document.getElementById('sim-sales').value = '';
+      document.getElementById('sim-expenses').value = '';
+      document.getElementById('sim-deduction').value = '';
+      updateResultsUI({ taxableIncome: 0, incomeTax: 0, residentTax: 0, businessTax: 0, totalTax: 0 });
+
+      setLoadingState(false);
+      showStatus(message, 'success');
+
+      // Reload the page to ensure a clean state, as properties might have changed
+      setTimeout(() => window.top.location.reload(), 2000);
+    }
+
+    function onAddAccountSuccess(newAccount) {
+      accounts.push({
+        id: newAccount.id,
+        account_name: newAccount.name,
+        detail: newAccount.detail,
+        category: newAccount.category
+      });
+      // Sort accounts by name for consistent order
+      accounts.sort((a, b) => a.account_name.localeCompare(b.account_name));
+
+      populateAccountDropdowns();
+
+      addAccountModal.style.display = 'none';
+      addAccountForm.reset();
+
+      setLoadingState(false);
+      showStatus('勘定科目を追加しました。', 'success');
+    }
+
+    function onFailure(error) {
+      setLoadingState(false);
+      showStatus(`エラー: ${error.message}`, 'error');
+    }
+
+    // --- UI Rendering ---
+
+    function populateAccountDropdowns() {
+      const options = ['<option value="">-- 選択 --</option>'];
+      if (accounts) {
+        accounts.forEach(acc => {
+          const displayName = acc.account_name + (acc.detail ? ` ${acc.detail}` : '');
+          options.push(`<option value="${acc.id}">${displayName}</option>`);
+        });
+      }
+      const optionsHtml = options.join('');
+      // Update all existing dropdowns in the dynamic tables
+      document.querySelectorAll('.entry-account').forEach(select => {
+        const val = select.value;
+        select.innerHTML = optionsHtml;
+        select.value = val;
+      });
+    }
+
+    function populatePartnerDropdowns() {
+      const datalist = document.getElementById('partner-list');
+      const options = [];
+
+      const prSelectOptions = ['<option value="">-- 選択 --</option>'];
+
+      if (partners) {
+        partners.forEach(p => {
+          options.push(`<option value="${p.id}">${p.name}</option>`);
+          prSelectOptions.push(`<option value="${p.id}">${p.name} (${p.id})</option>`);
+        });
+      }
+
+      datalist.innerHTML = options.join('');
+      prPartnerSelect.innerHTML = prSelectOptions.join('');
+    }
+
+    function getPartnerNameOrId(idOrName) {
+      const partner = partners.find(p => p.id === idOrName);
+      return partner ? partner.name : (idOrName || '');
+    }
+
+    function getAccountNameOrId(idOrName) {
+      const acc = accounts.find(a => a.id === idOrName);
+      if (acc) {
+        return acc.account_name + (acc.detail ? ` ${acc.detail}` : '');
+      }
+      return idOrName || '';
+    }
+
+    // 取引一覧の表示を更新する関数
+    function renderTransactions() {
+      // メイン画面用 (直近10件)
+      let mainRows = [];
+      if (transactions) {
+        mainRows = transactions.slice(0, 10).map(tx => {
+          if (editingId === tx.id) {
+            return renderEditRow(tx, 'main');
+          } else {
+            return renderViewRow(tx, 'main');
+          }
+        });
+      }
+      txTableBody.innerHTML = mainRows.join('');
+
+      // モーダル用 (全件)
+      const allTxTableBody = document.querySelector('#all-transactions-table tbody');
+      if (allTxTableBody) {
+        let allRows = [];
+        if (transactions) {
+          allRows = transactions.map(tx => {
+            if (editingId === tx.id) {
+              return renderEditRow(tx, 'modal');
+            } else {
+              return renderViewRow(tx, 'modal');
+            }
+          });
+        }
+        allTxTableBody.innerHTML = allRows.join('');
+      }
+    }
+
+    // 通常モードの行
+    function renderViewRow(tx, context = 'main') {
+      const date = new Date(tx.date).toLocaleDateString();
+      const partner = getPartnerNameOrId(tx.partner);
+
+      let marks = '';
+      if (String(tx.payment_record) === '1') marks += '🗂️';
+      if (String(tx.withholding_tax) === '1') marks += '💰';
+
+      return `
+    <tr id="row-${context}-${tx.id}">
+      <td>${date}</td>
+      <td>${getAccountNameOrId(tx.dr_account)}</td>
+      <td>${getAccountNameOrId(tx.cr_account)}</td>
+      <td class="amount">${formatCurrency(tx.dr_amount)}</td>
+      <td class="amount">${formatCurrency(tx.cr_amount)}</td>
+      <td>${tx.description} ${marks}</td>
+      <td>${partner}</td>
+      <td>
+        <button class="secondary btn-sm" onclick="startEdit('${tx.id}')">編集</button>
+      </td>
+    </tr>`;
+    }
+
+    // 編集モードの行
+    function renderEditRow(tx, context = 'main') {
+      let dateIso = '';
+      try {
+        dateIso = new Date(tx.date).toISOString().split('T')[0];
+      } catch (e) {
+        dateIso = tx.date;
+      }
+
+      // 勘定科目のセレクトボックス生成
+      const drAccountOptions = accounts.map(acc => {
+        const displayName = acc.account_name + (acc.detail ? ` ${acc.detail}` : '');
+        return `<option value="${acc.id}" ${acc.id === tx.dr_account ? 'selected' : ''}>${displayName}</option>`;
+      }).join('');
+      const crAccountOptions = accounts.map(acc => {
+        const displayName = acc.account_name + (acc.detail ? ` ${acc.detail}` : '');
+        return `<option value="${acc.id}" ${acc.id === tx.cr_account ? 'selected' : ''}>${displayName}</option>`;
+      }).join('');
+
+      return `
+    <tr id="row-${context}-${tx.id}" style="background-color: #fff9c4;">
+      <td><input type="date" id="edit-date-${context}-${tx.id}" value="${dateIso}" class="edit-input"></td>
+      <td><select id="edit-dr-${context}-${tx.id}" class="edit-input">${drAccountOptions}</select></td>
+      <td><select id="edit-cr-${context}-${tx.id}" class="edit-input">${crAccountOptions}</select></td>
+      <td><input type="number" id="edit-dr-amt-${context}-${tx.id}" value="${tx.dr_amount}" class="edit-input"></td>
+      <td><input type="number" id="edit-cr-amt-${context}-${tx.id}" value="${tx.cr_amount}" class="edit-input"></td>
+      <td>
+        <input type="text" id="edit-desc-${context}-${tx.id}" value="${tx.description}" class="edit-input" style="margin-bottom: 5px;">
+        <label style="font-size: 10px;"><input type="checkbox" id="edit-pr-${context}-${tx.id}" ${String(tx.payment_record) === '1' ? 'checked' : ''}> 調書</label>
+        <label style="font-size: 10px;"><input type="checkbox" id="edit-wt-${context}-${tx.id}" ${String(tx.withholding_tax) === '1' ? 'checked' : ''}> 源泉</label>
+      </td>
+      <td><input type="text" id="edit-partner-${context}-${tx.id}" value="${tx.partner || ''}" list="partner-list" class="edit-input"></td>
+      <td class="action-buttons">
+        <button class="action btn-sm" onclick="saveEdit('${tx.id}', '${context}')">保存</button>
+        <button class="secondary btn-sm" onclick="cancelEdit()">取消</button>
+      </td>
+    </tr>`;
+    }
+
+    // --- 操作ハンドラ ---
+
+    function startEdit(id) {
+      editingId = id;
+      renderTransactions();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      renderTransactions();
+    }
+
+    function saveEdit(id, context) {
+      const updatedTx = {
+        id: id,
+        date: document.getElementById(`edit-date-${context}-${id}`).value,
+        drAccount: document.getElementById(`edit-dr-${context}-${id}`).value,
+        crAccount: document.getElementById(`edit-cr-${context}-${id}`).value,
+        drAmount: Number(document.getElementById(`edit-dr-amt-${context}-${id}`).value),
+        crAmount: Number(document.getElementById(`edit-cr-amt-${context}-${id}`).value),
+        description: document.getElementById(`edit-desc-${context}-${id}`).value,
+        partner: document.getElementById(`edit-partner-${context}-${id}`).value,
+        paymentRecord: document.getElementById(`edit-pr-${context}-${id}`).checked,
+        withholdingTax: document.getElementById(`edit-wt-${context}-${id}`).checked
+      };
+
+      setLoadingState(true, '更新中...');
+      google.script.run
+        .withSuccessHandler((response) => {
+          // ローカルデータの更新
+          const index = transactions.findIndex(t => t.id === id);
+          if (index !== -1) {
+            // GAS側から返ってきた整形済みデータで差し替え
+            transactions[index] = response;
+          }
+          editingId = null;
+          setLoadingState(false);
+          renderTransactions();
+          showStatus('更新しました', 'success');
+        })
+        .withFailureHandler(onFailure)
+        .updateTransaction(updatedTx);
+    }
+
+    function updateResultsUI(results) {
+      document.getElementById('taxable-income').textContent = formatCurrency(results.taxableIncome, '');
+      document.getElementById('income-tax').textContent = formatCurrency(results.incomeTax, '');
+      document.getElementById('resident-tax').textContent = formatCurrency(results.residentTax, '');
+      document.getElementById('business-tax').textContent = formatCurrency(results.businessTax, '');
+      document.getElementById('total-tax').textContent = formatCurrency(results.totalTax, '');
+    }
+
+    // --- Helpers ---
+    function setLoadingState(isLoading, message = '') {
+      const buttons = document.querySelectorAll('button');
+      buttons.forEach(btn => {
+        // Do not disable the cancel button in the modal
+        if (btn.id !== 'cancel-add-account') {
+          btn.disabled = isLoading;
+        }
+      });
+
+      if (isLoading) {
+        showStatus(message, 'loading');
+      } else {
+        if (statusDiv.className === 'loading') {
+          statusDiv.style.display = 'none';
+        }
+        // Re-enable buttons, considering their specific states
+        document.getElementById('calculate-btn').disabled = false;
+        document.getElementById('aggregate-btn').disabled = false;
+        document.getElementById('reset-db-btn').disabled = false;
+        document.getElementById('add-transaction-btn').disabled = false;
+        document.querySelectorAll('.add-account-btn').forEach(b => b.disabled = false);
+        saveBtn.disabled = !latestCalcData;
+      }
+    }
+
+    function showStatus(message, type) {
+      clearTimeout(statusTimeout);
+      statusDiv.textContent = message;
+      statusDiv.className = type;
+      statusDiv.style.display = 'block';
+
+      if (type === 'success' || type === 'error') {
+        statusTimeout = setTimeout(() => {
+          if (statusDiv.textContent === message) {
+            statusDiv.style.display = 'none';
+          }
+        }, 4000);
+      }
+    }
+
+    function getNumberValue(id) {
+      return Number(document.getElementById(id).value) || 0;
+    }
+
+    function formatCurrency(number, unit = '円') {
+      if (typeof number !== 'number') return number;
+      return `${number.toLocaleString()} ${unit}`.trim();
+    }
+
+    // --- Balance Sheet Logic ---
+    function loadBalanceSheet() {
+      setLoadingState(true, '貸借対照表を集計中...');
+      google.script.run
+        .withSuccessHandler(onBalanceSheetSuccess)
+        .withFailureHandler(onFailure)
+        .getBalanceSheetData();
+    }
+
+    function onBalanceSheetSuccess(data) {
+      renderBalanceSheet(data);
+      setLoadingState(false);
+      showStatus('貸借対照表の更新が完了しました。', 'success');
+    }
+
+    function renderBalanceSheet(data) {
+      const assetBody = document.getElementById('bs-assets-tbody');
+      const liabilityBody = document.getElementById('bs-liabilities-tbody');
+      const equityBody = document.getElementById('bs-equity-tbody');
+
+      assetBody.innerHTML = data.assets.map(a => `
+        <tr class="bs-item-row">
+          <td>${a.name}</td>
+          <td class="amount">${formatCurrency(a.balance)}</td>
+        </tr>
+      `).join('');
+
+      liabilityBody.innerHTML = data.liabilities.map(l => `
+        <tr class="bs-item-row">
+          <td>${l.name}</td>
+          <td class="amount">${formatCurrency(l.balance)}</td>
+        </tr>
+      `).join('');
+
+      equityBody.innerHTML = data.equity.map(e => `
+        <tr class="bs-item-row">
+          <td>${e.name}</td>
+          <td class="amount">${formatCurrency(e.balance)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('bs-net-income').textContent = formatCurrency(data.netIncome);
+      document.getElementById('bs-total-assets').textContent = formatCurrency(data.totalAssets);
+      document.getElementById('bs-total-liabilities-equity').textContent = formatCurrency(data.totalLiabilitiesAndEquity);
+    }
+
+    // --- Opening Balance Logic ---
+    function openOpeningBalanceModal() {
+      const modal = document.getElementById('opening-balance-modal');
+      const tbody = document.getElementById('opening-balance-tbody');
+
+      setLoadingState(true, '勘定科目を読み込み中...');
+
+      // アカウント情報を再取得して最新の状態にする
+      google.script.run
+        .withSuccessHandler((data) => {
+          accounts = data.accounts;
+          tbody.innerHTML = accounts.map(acc => {
+            const displayName = acc.account_name + (acc.detail ? ` ${acc.detail}` : '');
+            return `
+              <tr class="bs-item-row">
+                <td>${displayName}</td>
+                <td>${acc.category}</td>
+                <td>
+                  <input type="number" class="edit-input ob-input" 
+                         data-id="${acc.id}" 
+                         value="${acc.opening_balance || 0}">
+                </td>
+              </tr>
+            `;
+          }).join('');
+          modal.style.display = 'block';
+          setLoadingState(false);
+        })
+        .withFailureHandler(onFailure)
+        .getInitialData();
+    }
+
+    function closeOpeningBalanceModal() {
+      document.getElementById('opening-balance-modal').style.display = 'none';
+    }
+
+    function saveOpeningBalances() {
+      const inputs = document.querySelectorAll('.ob-input');
+      const balances = Array.from(inputs).map(input => ({
+        accountId: input.dataset.id,
+        balance: Number(input.value) || 0
+      }));
+
+      setLoadingState(true, '開始残高を保存中...');
+      google.script.run
+        .withSuccessHandler((msg) => {
+          showStatus(msg, 'success');
+          closeOpeningBalanceModal();
+          loadBalanceSheet(); // BSを再読込
+          setLoadingState(false);
+        })
+        .withFailureHandler(onFailure)
+        .updateOpeningBalances(balances);
+    }
+  </script>
+</body>
+
+</html>
