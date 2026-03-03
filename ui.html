@@ -771,7 +771,6 @@
 
     function loadInitialData() {
       setLoadingState(true, '初期データを読み込み中...');
-      txDate.valueAsDate = new Date();
       // Initialize entry rows
       addEntryRow('debit');
       addEntryRow('credit');
@@ -791,6 +790,13 @@
         accounts = data.accounts || [];
         transactions = data.transactions || [];
         partners = data.partners || [];
+
+        // 最後に入力した日付があれば初期値として設定
+        if (data.lastDate) {
+          txDate.value = data.lastDate;
+        } else {
+          txDate.valueAsDate = new Date();
+        }
 
         console.log('Populating dropdowns...');
         populateAccountDropdowns();

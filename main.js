@@ -46,11 +46,16 @@ function getInitialData() {
     const partners = getPartners();
     Logger.log(`[getInitialData] Got ${partners.length} partners.`);
 
+    Logger.log('[getInitialData] Getting last entry date...');
+    const lastDate = PropertiesService.getScriptProperties().getProperty('LAST_ENTRY_DATE');
+    Logger.log(`[getInitialData] Got last entry date: ${lastDate}`);
+
     Logger.log('[getInitialData] END: Returning initial data.');
     return {
       accounts: accounts,
       transactions: transactions,
-      partners: partners
+      partners: partners,
+      lastDate: lastDate
     };
   } catch (e) {
     Logger.log('Error in getInitialData: ' + e.message);
@@ -198,6 +203,9 @@ function addComplexTransaction(complexData) {
     ];
 
     appendRowData('TRANSACTIONS', rowData);
+
+    // 最後に入力した日付をスクリプトプロパティに保存（ループ内だが同じ日付なので上書きで問題なし）
+    PropertiesService.getScriptProperties().setProperty('LAST_ENTRY_DATE', date);
 
     results.push({
       id,
